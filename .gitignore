@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+*.pyc
+results/models/
+docs/.*.pptx
+docs/.*.docx
+docs/*.pptx
+docs/*.docx

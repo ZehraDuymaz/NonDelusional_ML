@@ -87,8 +87,9 @@ Ham Veri → EDA → Ön İşleme → Özellik Mühendisliği → Modelleme → 
 | Lojistik Regresyon | Temel model, yorumlanabilir, sektör standardı |
 | Karar Ağacı | Görselleştirilebilir karar kuralları |
 | Random Forest | Güçlü ve kararlı bir topluluk modeli |
-| XGBoost / LightGBM | Tablo verilerinde genellikle en iyi performans |
-| SVM, KNN | Farklı yaklaşımlarla karşılaştırma |
+| KNN | En benzer başvurulara bakarak karar verir |
+| Naive Bayes | Olasılık temelli, hızlı bir model |
+| SVM | Farklı kernel seçenekleriyle sınıflama |
 
 **6. Optimizasyon:** 5 katlı Stratified K-Fold çapraz doğrulama ile hiperparametre araması.
 
@@ -101,16 +102,17 @@ Ham Veri → EDA → Ön İşleme → Özellik Mühendisliği → Modelleme → 
 ```
 cred/
 ├── data/
-│   ├── raw/                  # Orijinal German Credit verisi
-│   └── processed/            # Temizlenmiş ve dönüştürülmüş veri
-├── notebooks/
-│   ├── 01_eda.ipynb          # Keşifsel veri analizi
-│   ├── 02_preprocessing.ipynb
-│   ├── 03_modeling.ipynb     # Model eğitimi ve karşılaştırma
-│   └── 04_explainability.ipynb
-├── src/                      # Yeniden kullanılabilir yardımcı fonksiyonlar
-├── reports/
-│   └── figures/              # Grafikler ve görseller
+│   └── raw/                  # Orijinal German Credit verisi (UCI)
+├── src/
+│   ├── common.py             # Ortak yollar, sabitler, grafik ayarları
+│   ├── data.py               # Veri yükleme, Türkçe etiketler, ön işleme
+│   ├── 01_eda.py             # Keşifsel veri analizi
+│   ├── 02_modeling.py        # 6 modelin eğitimi, karşılaştırma, eşik seçimi
+│   └── 03_explainability.py  # SHAP ile açıklanabilirlik
+├── results/
+│   ├── figures/              # Tüm grafikler
+│   └── tables/               # Sonuç tabloları (CSV)
+├── docs/                     # Rapor, sunum ve linkler
 ├── requirements.txt
 └── README.md
 ```
@@ -138,16 +140,13 @@ pip install -r requirements.txt
 
 ## 🚀 Kullanım
 
-Notebook'ları sırayla çalıştırman yeterli:
+Betikleri sırayla çalıştırman yeterli. Tüm çıktılar `results/` klasörüne yazılır:
 
 ```bash
-jupyter lab
+python src/01_eda.py             # veriyi tanı
+python src/02_modeling.py        # modelleri eğit ve karşılaştır (~30 sn)
+python src/03_explainability.py  # kararların arkasındaki nedenleri incele
 ```
-
-1. `01_eda.ipynb` ile veriyi tanı
-2. `02_preprocessing.ipynb` ile veriyi modele hazırla
-3. `03_modeling.ipynb` ile modelleri eğit ve karşılaştır
-4. `04_explainability.ipynb` ile kararların arkasındaki nedenleri incele
 
 Sonuçların tekrar üretilebilir olması için tüm rastgele işlemlerde `random_state=42` kullanılıyor.
 
@@ -158,7 +157,6 @@ Sonuçların tekrar üretilebilir olması için tüm rastgele işlemlerde `rando
 Veri dengesiz olduğu için **doğruluk (accuracy) tek başına yanıltıcı**. Her şeye "iyi" diyen bir model bile %70 doğruluk alır. Bu yüzden şu metrikleri kullanıyoruz:
 
 - **ROC-AUC** ve **Gini katsayısı** (`Gini = 2 × AUC − 1`)
-- **KS istatistiği**
 - **Precision / Recall / F1**. Özellikle kötü sınıf için **Recall** önemli.
 - **Toplam maliyet**: yukarıdaki maliyet matrisine göre hesaplanır
 - **Optimum karar eşiği**: varsayılan 0.5 yerine toplam maliyeti en aza indiren eşik
@@ -167,15 +165,22 @@ Veri dengesiz olduğu için **doğruluk (accuracy) tek başına yanıltıcı**. 
 
 ## 📈 Sonuçlar
 
-> 🚧 *Bu bölüm deneyler tamamlandıkça güncellenecek.*
+Test verisi (200 başvuru), maliyet temelli eşik ile:
 
 | Model | ROC-AUC | Gini | Recall (Kötü) | Toplam Maliyet |
 |---|---|---|---|---|
-| Lojistik Regresyon | – | – | – | – |
-| Karar Ağacı | – | – | – | – |
-| Random Forest | – | – | – | – |
-| XGBoost | – | – | – | – |
-| LightGBM | – | – | – | – |
+| Lojistik Regresyon | **0.809** | **0.619** | 0.883 | **105** |
+| KNN | 0.755 | 0.509 | 0.800 | 125 |
+| Naive Bayes | 0.786 | 0.571 | 0.900 | 109 |
+| Karar Ağacı | 0.669 | 0.338 | 0.833 | 142 |
+| Random Forest | 0.786 | 0.572 | 0.850 | 107 |
+| SVM | 0.803 | 0.606 | **0.917** | 110 |
+
+Kıyas için: herkesi onaylamanın maliyeti 300, herkesi reddetmenin maliyeti 140.
+
+- Eşik ve en iyi model test verisine bakılmadan, eğitimdeki 5 katlı çapraz doğrulamayla seçildi. Bu kurala göre en iyi model **Naive Bayes** (eşik 0.05).
+- En iyi dört model birbirine çok yakın (maliyet 105–110).
+- SHAP'a göre en etkili değişkenler: **hesap durumu**, **kredi tutarı** ve **birikim**.
 
 ---
 
@@ -191,15 +196,14 @@ Bu modeli kurarken teknik başarının yanında sorumluluğu da göz önünde tu
 
 ## 🗺️ Yol Haritası
 
-- [ ] Ortam kurulumu ve veri setinin indirilmesi
-- [ ] Keşifsel veri analizi
-- [ ] Ön işleme pipeline'ı
+- [x] Ortam kurulumu ve veri setinin indirilmesi
+- [x] Keşifsel veri analizi
+- [x] Ön işleme pipeline'ı
 - [ ] WoE / IV analizi
-- [ ] Temel modeller (LR, Karar Ağacı)
-- [ ] Topluluk modelleri (RF, XGBoost, LightGBM)
-- [ ] Dengesizlik yöntemlerinin karşılaştırılması
-- [ ] Hiperparametre optimizasyonu ve eşik ayarı
-- [ ] SHAP ile açıklanabilirlik
+- [x] Altı modelin eğitimi (LR, KNN, Naive Bayes, Karar Ağacı, RF, SVM)
+- [x] Dengesizlik yöntemlerinin karşılaştırılması
+- [x] Hiperparametre optimizasyonu ve eşik ayarı
+- [x] SHAP ile açıklanabilirlik
 - [ ] Adalet analizi
 - [ ] Rapor ve sunum
 
