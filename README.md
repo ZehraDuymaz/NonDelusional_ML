@@ -101,14 +101,18 @@ Ham Veri → EDA → Ön İşleme → Özellik Mühendisliği → Modelleme → 
 
 ```
 cred/
+├── app/
+│   └── app.py                # Streamlit ile etkileşimli kredi risk uygulaması
 ├── data/
 │   └── raw/                  # Orijinal German Credit verisi (UCI)
 ├── src/
 │   ├── common.py             # Ortak yollar, sabitler, grafik ayarları
 │   ├── data.py               # Veri yükleme, Türkçe etiketler, ön işleme
+│   ├── woe.py                # WoE dönüştürücüsü (sklearn Pipeline ile uyumlu)
 │   ├── 01_eda.py             # Keşifsel veri analizi
 │   ├── 02_modeling.py        # 6 modelin eğitimi, karşılaştırma, eşik seçimi
-│   └── 03_explainability.py  # SHAP ile açıklanabilirlik
+│   ├── 03_explainability.py  # SHAP ile açıklanabilirlik
+│   └── 04_woe_iv.py          # WoE / IV analizi ve WoE + LR (scorecard) modeli
 ├── results/
 │   ├── figures/              # Tüm grafikler
 │   └── tables/               # Sonuç tabloları (CSV)
@@ -146,6 +150,8 @@ Betikleri sırayla çalıştırman yeterli. Tüm çıktılar `results/` klasör�
 python src/01_eda.py             # veriyi tanı
 python src/02_modeling.py        # modelleri eğit ve karşılaştır (~30 sn)
 python src/03_explainability.py  # kararların arkasındaki nedenleri incele
+python src/04_woe_iv.py          # WoE / IV analizi ve scorecard modeli
+streamlit run app/app.py         # etkileşimli uygulamayı başlat
 ```
 
 Sonuçların tekrar üretilebilir olması için tüm rastgele işlemlerde `random_state=42` kullanılıyor.
@@ -184,6 +190,32 @@ Kıyas için: herkesi onaylamanın maliyeti 300, herkesi reddetmenin maliyeti 14
 
 ---
 
+### WoE / IV Analizi
+
+Eğitim verisinde (800 başvuru) her değişkenin Information Value (IV) değeri:
+
+| Değişken | IV | Yorum |
+|---|---|---|
+| Hesap Durumu | 0.612 | Çok güçlü |
+| Kredi Geçmişi | 0.264 | Orta |
+| Birikim | 0.215 | Orta |
+| Kredi Süresi (ay) | 0.215 | Orta |
+| Kredi Amacı | 0.152 | Orta |
+| Mülk | 0.146 | Orta |
+| İstihdam Süresi | 0.125 | Orta |
+| Diğer Taksitler, Konut, Kredi Tutarı | 0.066–0.091 | Zayıf |
+| Medeni Durum ve Cinsiyet, Yabancı İşçi, Yaş | 0.043–0.058 | Zayıf |
+| Taksit Oranı, Diğer Borçlular | 0.025–0.031 | Zayıf |
+| Meslek, Mevcut Kredi Sayısı, Telefon, İkamet Süresi, Bakmakla Yükümlü | ≤ 0.012 | İşe yaramaz |
+
+- **WoE + Lojistik Regresyon (scorecard):** CV AUC 0.775 ± 0.050, Test AUC 0.807 (Gini 0.614). Sonuç, standart Lojistik Regresyon ile (AUC 0.809) neredeyse aynı, ama WoE sayesinde her grubun riske katkısı doğrudan okunabiliyor.
+- Hesap Durumu'nun yüksek IV değeri veri sızıntısı değil, bu veri setinde gerçekten çok güçlü bir değişken: kötü müşteri oranı "Hesap yok" grubunda %12, "< 0 DM" grubunda %48.
+- IV sıralaması SHAP sonucuyla da uyumlu: hesap durumu ve birikim iki yöntemde de öne çıkıyor.
+
+![IV grafiği](results/figures/iv_bar.png)
+
+
+
 ## 🤝 Kısıtlar ve Etik
 
 Bu modeli kurarken teknik başarının yanında sorumluluğu da göz önünde tutmaya çalışıyoruz:
@@ -199,13 +231,13 @@ Bu modeli kurarken teknik başarının yanında sorumluluğu da göz önünde tu
 - [x] Ortam kurulumu ve veri setinin indirilmesi
 - [x] Keşifsel veri analizi
 - [x] Ön işleme pipeline'ı
-- [ ] WoE / IV analizi
+- [x] WoE / IV analizi
 - [x] Altı modelin eğitimi (LR, KNN, Naive Bayes, Karar Ağacı, RF, SVM)
 - [x] Dengesizlik yöntemlerinin karşılaştırılması
 - [x] Hiperparametre optimizasyonu ve eşik ayarı
 - [x] SHAP ile açıklanabilirlik
-- [ ] Adalet analizi
-- [ ] Rapor ve sunum
+- [x] Adalet analizi
+- [x] Rapor ve sunum
 
 ---
 
