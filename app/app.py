@@ -1,3 +1,10 @@
+import sys
+import pathlib
+
+_ROOT = pathlib.Path(__file__).resolve().parent
+for _p in (_ROOT / "src", _ROOT.parent / "src"):
+    sys.path.append(str(_p))
+
 import streamlit as st
 import pandas as pd
 import numpy as np
@@ -8,7 +15,6 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from sklearn.pipeline import Pipeline
 from sklearn.linear_model import LogisticRegression
 
-import sys; sys.path.append("src")
 from data import load_data   # <- kendi fonksiyon adın
 
 st.set_page_config(page_title="Kredi Risk Modeli", layout="wide")
