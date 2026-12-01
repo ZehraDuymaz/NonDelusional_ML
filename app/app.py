@@ -1,156 +1,62 @@
-import json
-import joblib
-import pandas as pd
 import streamlit as st
+import pandas as pd
+import numpy as np
+import shap
+import matplotlib.pyplot as plt
+from sklearn.compose import ColumnTransformer
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.pipeline import Pipeline
+from sklearn.linear_model import LogisticRegression
 
-from pathlib import Path
-import sys
+import sys; sys.path.append("src")
+from data import load_data   # <- kendi fonksiyon adın
 
-ROOT = Path(__file__).resolve().parent.parent
+st.set_page_config(page_title="Kredi Risk Modeli", layout="wide")
+st.title("💳 Kredi Risk Değerlendirmesi")
 
-sys.path.append(str(ROOT / "src"))
 
-from data import load_data
+@st.cache_resource
+def train():
+    X, y = load_data()
+    num = X.select_dtypes("number").columns.tolist()
+    cat = [c for c in X.columns if c not in num]
+    pre = ColumnTransformer([
+        ("num", StandardScaler(), num),
+        ("cat", OneHotEncoder(handle_unknown="ignore", sparse_output=False), cat),
+    ])
+    pipe = Pipeline([("pre", pre), ("lr", LogisticRegression(max_iter=2000))]).fit(X, y)
+    Xt = pipe.named_steps["pre"].transform(X)
+    names = pipe.named_steps["pre"].get_feature_names_out()
+    expl = shap.LinearExplainer(pipe.named_steps["lr"], Xt)
+    return X, pipe, expl, names, num, cat
 
-# -----------------------------
-# Model yükleme
-# -----------------------------
 
-MODELS = ROOT / "results" / "models"
+X, pipe, expl, names, num, cat = train()
 
-model = joblib.load(
-    MODELS / "best_model.joblib"
-)
+# Kenar çubuğu: kullanıcı girişi
+st.sidebar.header("Başvuru bilgileri")
+row = {}
+for c in num:
+    row[c] = st.sidebar.number_input(c, float(X[c].min()), float(X[c].max()), float(X[c].median()))
+for c in cat:
+    row[c] = st.sidebar.selectbox(c, sorted(X[c].astype(str).unique()))
+inp = pd.DataFrame([row])[X.columns]
 
-meta = json.loads(
-    (MODELS / "best_model.json").read_text()
-)
+# Eşik: maliyet matrisine göre
+thr = st.sidebar.slider("Ret eşiği (P(kötü) ≥ eşik → reddet)", 0.05, 0.95, 0.20, 0.05)
+st.sidebar.caption("Kötüyü iyi sanmak 5x maliyetli olduğu için düşük eşik mantıklı.")
 
-threshold = meta["threshold"]
-model_name = meta["model"]
+p_bad = pipe.predict_proba(inp)[0, 1]
+c1, c2 = st.columns(2)
+c1.metric("Temerrüt olasılığı", f"{p_bad:.1%}")
+c2.metric("Karar", "❌ Reddet" if p_bad >= thr else "✅ Onayla")
 
-# -----------------------------
-# Sayfa ayarları
-# -----------------------------
-
-st.set_page_config(
-    page_title="Credit Risk Prediction",
-    page_icon="💳",
-    layout="wide"
-)
-
-st.title("💳 Kredi Risk Tahmin Sistemi")
-
-st.markdown(
-    f"""
-    ### Aktif Model
-
-    **{model_name}**
-
-    Bu sistem German Credit veri seti üzerinde eğitilmiş kredi risk modelini kullanır.
-    """
-)
-
-# -----------------------------
-# Veri yükleme
-# -----------------------------
-
-df = load_data()
-
-# Hedef hariç örnek satır
-sample = df.drop(columns="Hedef").iloc[0]
-
-user_input = {}
-
-st.header("📋 Başvuru Bilgileri")
-
-# -----------------------------
-# Form alanları
-# -----------------------------
-
-for column in sample.index:
-
-    value = sample[column]
-
-    if isinstance(value, str):
-
-        options = sorted(
-            df[column].dropna().unique()
-        )
-
-        default_index = (
-            list(options).index(value)
-            if value in options
-            else 0
-        )
-
-        user_input[column] = st.selectbox(
-            column,
-            options,
-            index=default_index
-        )
-
-    else:
-
-        user_input[column] = st.number_input(
-            column,
-            value=float(value)
-        )
-
-# -----------------------------
-# Prediction DataFrame
-# -----------------------------
-
-input_df = pd.DataFrame([user_input])
-
-# -----------------------------
-# Tahmin Butonu
-# -----------------------------
-
-if st.button("🔎 Tahmin Yap"):
-
-    prob = model.predict_proba(input_df)[0, 1]
-
-    risk_score = round(prob * 100)
-
-    st.subheader("Sonuç")
-
-    st.metric(
-        label="Risk Skoru",
-        value=f"{risk_score}/100"
-    )
-
-    st.progress(prob)
-
-    if prob >= threshold:
-
-        st.error(
-            f"""
-            🔴 Riskli Başvuru
-
-            Kötü müşteri olasılığı: %{prob * 100:.1f}
-
-            Model eşiği: %{threshold * 100:.1f}
-            """
-        )
-
-    else:
-
-        st.success(
-            f"""
-            🟢 Düşük Risk
-
-            Kötü müşteri olasılığı: %{prob * 100:.1f}
-
-            Model eşiği: %{threshold * 100:.1f}
-            """
-        )
-
-    st.write("---")
-
-    st.write("### Başvuru Özeti")
-
-    st.dataframe(
-        input_df,
-        use_container_width=True
-    )
+# SHAP: bu başvuru için açıklama
+st.subheader("Bu karar neden verildi? (SHAP)")
+xt = pipe.named_steps["pre"].transform(inp)
+sv = expl(xt)
+sv.feature_names = list(names)
+fig = plt.figure()
+shap.plots.waterfall(sv[0], max_display=10, show=False)
+st.pyplot(fig, bbox_inches="tight")
+st.caption("Kırmızı: riski artıran, mavi: riski azaltan etkenler.")
