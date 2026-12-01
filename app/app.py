@@ -42,3 +42,58 @@ f"""
 Bu sistem German Credit veri seti üzerinde eğitilmiş kredi risk modelini kullanır.
 """
 )
+df = load_data()
+
+sample = df.drop(columns="Hedef").iloc[0]
+
+user_input = {}
+
+st.header("Başvuru Bilgileri")
+
+for column in sample.index:
+
+    value = sample[column]
+
+    if isinstance(value, str):
+
+        options = sorted(df[column].dropna().unique())
+
+        user_input[column] = st.selectbox(
+            column,
+            options,
+            index=list(options).index(value)
+            if value in options
+            else 0
+        )
+
+    else:
+
+        user_input[column] = st.number_input(
+            column,
+            value=float(value)
+        )
+
+input_df = pd.DataFrame([user_input])
+
+if st.button("Tahmin Yap"):
+
+    prob = model.predict_proba(input_df)[0, 1]
+
+    risk_score = round(prob * 100)
+
+    st.metric(
+        "Risk Skoru",
+        f"{risk_score}/100"
+    )
+
+    if prob >= threshold:
+
+        st.error(
+            f"🔴 Riskli Başvuru\n\nRisk Olasılığı: %{prob*100:.1f}"
+        )
+
+    else:
+
+        st.success(
+            f"🟢 Düşük Risk\n\nRisk Olasılığı: %{(1-prob)*100:.1f}"
+        )
