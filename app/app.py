@@ -12,6 +12,10 @@ sys.path.append(str(ROOT / "src"))
 
 from data import load_data
 
+# -----------------------------
+# Model yükleme
+# -----------------------------
+
 MODELS = ROOT / "results" / "models"
 
 model = joblib.load(
@@ -25,6 +29,10 @@ meta = json.loads(
 threshold = meta["threshold"]
 model_name = meta["model"]
 
+# -----------------------------
+# Sayfa ayarları
+# -----------------------------
+
 st.set_page_config(
     page_title="Credit Risk Prediction",
     page_icon="💳",
@@ -34,21 +42,31 @@ st.set_page_config(
 st.title("💳 Kredi Risk Tahmin Sistemi")
 
 st.markdown(
-f"""
-### Aktif Model
+    f"""
+    ### Aktif Model
 
-**{model_name}**
+    **{model_name}**
 
-Bu sistem German Credit veri seti üzerinde eğitilmiş kredi risk modelini kullanır.
-"""
+    Bu sistem German Credit veri seti üzerinde eğitilmiş kredi risk modelini kullanır.
+    """
 )
+
+# -----------------------------
+# Veri yükleme
+# -----------------------------
+
 df = load_data()
 
+# Hedef hariç örnek satır
 sample = df.drop(columns="Hedef").iloc[0]
 
 user_input = {}
 
-st.header("Başvuru Bilgileri")
+st.header("📋 Başvuru Bilgileri")
+
+# -----------------------------
+# Form alanları
+# -----------------------------
 
 for column in sample.index:
 
@@ -56,14 +74,20 @@ for column in sample.index:
 
     if isinstance(value, str):
 
-        options = sorted(df[column].dropna().unique())
+        options = sorted(
+            df[column].dropna().unique()
+        )
+
+        default_index = (
+            list(options).index(value)
+            if value in options
+            else 0
+        )
 
         user_input[column] = st.selectbox(
             column,
             options,
-            index=list(options).index(value)
-            if value in options
-            else 0
+            index=default_index
         )
 
     else:
@@ -73,27 +97,60 @@ for column in sample.index:
             value=float(value)
         )
 
+# -----------------------------
+# Prediction DataFrame
+# -----------------------------
+
 input_df = pd.DataFrame([user_input])
 
-if st.button("Tahmin Yap"):
+# -----------------------------
+# Tahmin Butonu
+# -----------------------------
+
+if st.button("🔎 Tahmin Yap"):
 
     prob = model.predict_proba(input_df)[0, 1]
 
     risk_score = round(prob * 100)
 
+    st.subheader("Sonuç")
+
     st.metric(
-        "Risk Skoru",
-        f"{risk_score}/100"
+        label="Risk Skoru",
+        value=f"{risk_score}/100"
     )
+
+    st.progress(prob)
 
     if prob >= threshold:
 
         st.error(
-            f"🔴 Riskli Başvuru\n\nRisk Olasılığı: %{prob*100:.1f}"
+            f"""
+            🔴 Riskli Başvuru
+
+            Kötü müşteri olasılığı: %{prob * 100:.1f}
+
+            Model eşiği: %{threshold * 100:.1f}
+            """
         )
 
     else:
 
         st.success(
-            f"🟢 Düşük Risk\n\nRisk Olasılığı: %{(1-prob)*100:.1f}"
+            f"""
+            🟢 Düşük Risk
+
+            Kötü müşteri olasılığı: %{prob * 100:.1f}
+
+            Model eşiği: %{threshold * 100:.1f}
+            """
         )
+
+    st.write("---")
+
+    st.write("### Başvuru Özeti")
+
+    st.dataframe(
+        input_df,
+        use_container_width=True
+    )
