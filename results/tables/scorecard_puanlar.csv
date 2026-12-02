@@ -1,0 +1,84 @@
+﻿Değişken,Grup,WoE,Puan
+Hesap Durumu,0-200 DM,-0.411,17.2
+Hesap Durumu,< 0 DM,-0.764,9.4
+Hesap Durumu,>= 200 DM,0.202,30.9
+Hesap Durumu,Hesap yok,1.133,51.6
+Kredi Süresi (ay),"(-inf, 12.0]",0.504,38.7
+Kredi Süresi (ay),"(12.0, 15.0]",0.614,41.3
+Kredi Süresi (ay),"(15.0, 24.0]",-0.189,21.8
+Kredi Süresi (ay),"(24.0, 30.0]",-0.103,23.9
+Kredi Süresi (ay),"(30.0, inf]",-0.702,9.3
+Kredi Geçmişi,Bu bankadakiler ödendi,-0.989,6.4
+Kredi Geçmişi,Düzenli ödüyor,-0.104,24.3
+Kredi Geçmişi,Geçmişte gecikme,-0.101,24.3
+Kredi Geçmişi,Hiç kredi yok / hepsi ödendi,-1.291,0.3
+Kredi Geçmişi,Kritik hesap,0.695,40.4
+Kredi Amacı,Diğer,-0.258,19.7
+Kredi Amacı,Ev aletleri,-0.084,24.2
+Kredi Amacı,Eğitim,-0.846,4.5
+Kredi Amacı,Mobilya,-0.138,22.8
+Kredi Amacı,Radyo/TV,0.447,38.0
+Kredi Amacı,Tamir,-0.419,15.5
+Kredi Amacı,Yeni araba,-0.277,19.2
+Kredi Amacı,Yeniden eğitim,0.253,32.9
+Kredi Amacı,İkinci el araba,0.577,41.3
+Kredi Amacı,İş,-0.144,22.7
+Kredi Tutarı,"(-inf, 1256.2]",-0.034,25.9
+Kredi Tutarı,"(1256.2, 1890.6]",0.311,31.2
+Kredi Tutarı,"(1890.6, 2815.2]",0.055,27.2
+Kredi Tutarı,"(2815.2, 4629.8]",0.148,28.7
+Kredi Tutarı,"(4629.8, inf]",-0.443,19.5
+Birikim,100-500 DM,-0.161,22.6
+Birikim,500-1000 DM,0.763,44.5
+Birikim,< 100 DM,-0.29,19.5
+Birikim,>= 1000 DM,1.046,51.2
+Birikim,Bilinmiyor / yok,0.747,44.1
+İstihdam Süresi,1-4 yıl,0.11,28.4
+İstihdam Süresi,4-7 yıl,0.391,33.4
+İstihdam Süresi,< 1 yıl,-0.609,15.4
+İstihdam Süresi,>= 7 yıl,0.183,29.7
+İstihdam Süresi,İşsiz,-0.51,17.2
+Taksit Oranı (%),1,0.264,36.6
+Taksit Oranı (%),2,0.163,32.7
+Taksit Oranı (%),3,0.057,28.6
+Taksit Oranı (%),4,-0.179,19.4
+Medeni Durum ve Cinsiyet,"Erkek, bekar",0.195,31.8
+Medeni Durum ve Cinsiyet,"Erkek, boşanmış",-0.51,12.2
+Medeni Durum ve Cinsiyet,"Erkek, evli/dul",0.109,29.4
+Medeni Durum ve Cinsiyet,Kadın,-0.262,19.1
+Diğer Borçlular,Kefil,0.398,34.0
+Diğer Borçlular,Ortak başvuran,-0.617,14.6
+Diğer Borçlular,Yok,0.011,26.6
+İkamet Süresi,1,-0.05,27.0
+İkamet Süresi,2,0.035,25.9
+İkamet Süresi,3,-0.007,26.5
+İkamet Süresi,4,-0.015,26.6
+Mülk,Araba/diğer,-0.036,25.9
+Mülk,Bilinmiyor / yok,-0.686,18.1
+Mülk,Birikim/hayat sigortası,0.001,26.4
+Mülk,Gayrimenkul,0.505,32.5
+Yaş,"(-inf, 26.0]",-0.352,21.1
+Yaş,"(26.0, 30.0]",-0.009,26.2
+Yaş,"(30.0, 36.0]",0.153,28.7
+Yaş,"(36.0, 44.0]",0.167,28.9
+Yaş,"(44.0, inf]",0.118,28.1
+Diğer Taksitler,Banka,-0.669,11.9
+Diğer Taksitler,Mağaza,-0.282,20.3
+Diğer Taksitler,Yok,0.149,29.6
+Konut,Ev sahibi,0.199,28.5
+Konut,Kira,-0.426,21.8
+Konut,Ücretsiz,-0.474,21.3
+Mevcut Kredi Sayısı,1,-0.079,27.2
+Mevcut Kredi Sayısı,2,0.126,25.1
+Mevcut Kredi Sayısı,3,0.19,24.5
+Mevcut Kredi Sayısı,4,0.001,26.4
+Meslek,Vasıflı,0.049,25.8
+Meslek,Vasıfsız,0.037,25.9
+Meslek,Vasıfsız (yerleşik değil),-0.367,30.6
+Meslek,Yönetici / serbest,-0.223,28.9
+Bakmakla Yükümlü,1,0.011,26.5
+Bakmakla Yükümlü,2,-0.064,25.9
+Telefon,Var,0.11,29.0
+Telefon,Yok,-0.075,24.6
+Yabancı İşçi,Evet,-0.039,25.5
+Yabancı İşçi,Hayır,1.251,54.5
