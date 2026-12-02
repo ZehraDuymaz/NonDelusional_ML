@@ -1,0 +1,21 @@
+﻿FN maliyeti,Model,Eşik,CV maliyet/gözlem,Test maliyeti,Herkesi onayla,Herkesi reddet
+1,Lojistik Regresyon,0.8,0.255,46,60,140
+1,Naive Bayes,0.98,0.325,57,60,140
+1,Random Forest,0.58,0.231,47,60,140
+1,SVM,0.53,0.241,42,60,140
+2,Lojistik Regresyon,0.41,0.391,69,120,140
+2,Naive Bayes,0.53,0.44,80,120,140
+2,Random Forest,0.48,0.359,73,120,140
+2,SVM,0.36,0.362,65,120,140
+5,Lojistik Regresyon,0.28,0.512,110,300,140
+5,Naive Bayes,0.01,0.632,117,300,140
+5,Random Forest,0.37,0.512,99,300,140
+5,SVM,0.13,0.516,110,300,140
+10,Lojistik Regresyon,0.11,0.615,134,600,140
+10,Naive Bayes,0.01,0.858,152,600,140
+10,Random Forest,0.22,0.562,127,600,140
+10,SVM,0.08,0.594,132,600,140
+20,Lojistik Regresyon,0.08,0.661,141,1200,140
+20,Naive Bayes,0.01,1.308,222,1200,140
+20,Random Forest,0.2,0.596,151,1200,140
+20,SVM,0.05,0.629,132,1200,140
