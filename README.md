@@ -113,7 +113,8 @@ cred/
 │   ├── 02_modeling.py        # 6 modelin eğitimi, karşılaştırma, eşik seçimi
 │   ├── 03_explainability.py  # SHAP ile açıklanabilirlik
 │   ├── 04_woe_iv.py          # WoE / IV analizi ve WoE + LR (scorecard) modeli
-│   └── 06_scorecard.py       # WoE + LR katsayılarından kredi skor kartı
+│   ├── 06_scorecard.py       # WoE + LR katsayılarından kredi skor kartı
+│   └── 07_maliyet_duyarlilik.py  # Maliyet oranı duyarlılık analizi
 ├── results/
 │   ├── figures/              # Tüm grafikler
 │   └── tables/               # Sonuç tabloları (CSV)
@@ -152,6 +153,8 @@ python src/01_eda.py             # veriyi tanı
 python src/02_modeling.py        # modelleri eğit ve karşılaştır (~30 sn)
 python src/03_explainability.py  # kararların arkasındaki nedenleri incele
 python src/04_woe_iv.py          # WoE / IV analizi ve scorecard modeli
+python src/06_scorecard.py             # kredi skor kartı
+python src/07_maliyet_duyarlilik.py    # maliyet oranı duyarlılık analizi
 streamlit run app/app.py         # etkileşimli uygulamayı başlat
 ```
 
