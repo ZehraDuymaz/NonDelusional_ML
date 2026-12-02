@@ -1,0 +1,2 @@
+﻿Model,CV ROC-AUC,Test ROC-AUC,Gini
+WoE + Lojistik Regresyon,0.775,0.807,0.614
