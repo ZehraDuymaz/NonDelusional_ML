@@ -8,6 +8,9 @@ Bu proje, bir kredi başvurusunun **iyi** ya da **riskli** olup olmadığını m
 
 Bu çalışma bir Makine Öğrenmesi dersi kapsamında hazırlandı. Ama hedefimiz yalnızca bir ödev teslim etmek değil, gerçek bir bankanın karşılaşacağı soruları ciddiye alan bir model kurmak.
 
+
+**🔗 Canlı demo:** _(Streamlit linkini buraya yapıştır)_
+
 ---
 
 ## 📌 İçindekiler
@@ -114,7 +117,8 @@ cred/
 │   ├── 03_explainability.py  # SHAP ile açıklanabilirlik
 │   ├── 04_woe_iv.py          # WoE / IV analizi ve WoE + LR (scorecard) modeli
 │   ├── 06_scorecard.py       # WoE + LR katsayılarından kredi skor kartı
-│   └── 07_maliyet_duyarlilik.py  # Maliyet oranı duyarlılık analizi
+│   ├── 07_maliyet_duyarlilik.py  # Maliyet oranı duyarlılık analizi
+│   └── 08_kalibrasyon.py     # Kalibrasyon eğrisi ve Brier skoru
 ├── results/
 │   ├── figures/              # Tüm grafikler
 │   └── tables/               # Sonuç tabloları (CSV)
@@ -129,8 +133,8 @@ cred/
 
 ```bash
 # Depoyu klonla
-git clone <repo-adresi>
-cd cred
+git clone https://github.com/ZehraDuymaz/NonDelusional_ML.git
+cd NonDelusional_ML
 
 # Sanal ortam oluştur ve etkinleştir
 python -m venv .venv
@@ -149,13 +153,15 @@ pip install -r requirements.txt
 Betikleri sırayla çalıştırman yeterli. Tüm çıktılar `results/` klasörüne yazılır:
 
 ```bash
-python src/01_eda.py             # veriyi tanı
-python src/02_modeling.py        # modelleri eğit ve karşılaştır (~30 sn)
-python src/03_explainability.py  # kararların arkasındaki nedenleri incele
-python src/04_woe_iv.py          # WoE / IV analizi ve scorecard modeli
-python src/06_scorecard.py             # kredi skor kartı
-python src/07_maliyet_duyarlilik.py    # maliyet oranı duyarlılık analizi
-streamlit run app/app.py         # etkileşimli uygulamayı başlat
+python src/01_eda.py                  # veriyi tanı
+python src/02_modeling.py             # modelleri eğit ve karşılaştır (~30 sn)
+python src/03_explainability.py       # kararların arkasındaki nedenleri incele
+python src/04_woe_iv.py               # WoE / IV analizi
+python src/06_scorecard.py            # kredi skor kartı
+python src/07_maliyet_duyarlilik.py   # maliyet oranı duyarlılık analizi
+python src/08_kalibrasyon.py          # kalibrasyon eğrisi
+
+streamlit run app/app.py              # etkileşimli uygulamayı başlat
 ```
 
 Sonuçların tekrar üretilebilir olması için tüm rastgele işlemlerde `random_state=42` kullanılıyor.
@@ -230,6 +236,28 @@ WoE + Lojistik Regresyon katsayıları kredi puanına çevrildi (30'a 1 iyi/köt
 
 ![Skor dağılımı](results/figures/scorecard_skor_dagilimi.png)
 
+### Maliyet Duyarlılık Analizi
+
+Kötüyü iyi sanmanın maliyeti 1, 2, 5, 10 ve 20 yapıldığında karar eşiği nasıl değişiyor? (Modeller sabit ayarlarla, hiperparametre araması olmadan çalıştırıldı.)
+
+- Maliyet arttıkça maliyeti en aza indiren eşik düşüyor. Lojistik Regresyon için 0.80'den 0.08'e iniyor.
+- Maliyet oranı 20'ye çıktığında hiçbir model "herkesi reddet" kuralının maliyetinin (140) altına inemiyor.
+- En iyi model oran 5'te Lojistik Regresyon, diğer oranlarda Random Forest. Aradaki farklar küçük.
+
+![Maliyet duyarlılığı](results/figures/maliyet_duyarlilik.png)
+
+### Kalibrasyon
+
+Modelin söylediği olasılık gerçek temerrüt oranıyla ne kadar uyuşuyor? (Eğitim verisi, 5 katlı çapraz doğrulama, gerçek kötü oranı %30.)
+
+- Class_weight kullanmayan Lojistik Regresyon köşegene yakın (Brier 0.174).
+- `balanced` Lojistik Regresyon riski olduğundan yüksek gösteriyor: ortalama tahmin %43 (Brier 0.196).
+- Naive Bayes en kötü kalibre model (Brier 0.320). SVM (kalibre) ve Random Forest en düşük Brier skorlarını aldı (0.164 ve 0.166).
+- Bu yüzden uygulamadaki değer "risk skoru" olarak, sıralama göstergesi biçiminde yorumlanmalı.
+
+![Kalibrasyon](results/figures/kalibrasyon.png)
+
+
 ## 🤝 Kısıtlar ve Etik
 
 Bu modeli kurarken teknik başarının yanında sorumluluğu da göz önünde tutmaya çalışıyoruz:
@@ -250,7 +278,10 @@ Bu modeli kurarken teknik başarının yanında sorumluluğu da göz önünde tu
 - [x] Dengesizlik yöntemlerinin karşılaştırılması
 - [x] Hiperparametre optimizasyonu ve eşik ayarı
 - [x] SHAP ile açıklanabilirlik
-- [x] Scorecard (kredi puanı)
+- [x] Streamlit uygulaması
+- [x] Skor kartı (kredi puanı)
+- [x] Maliyet duyarlılık analizi
+- [x] Kalibrasyon eğrisi
 - [ ] Adalet analizi
 - [x] Rapor ve sunum
 
