@@ -1,0 +1,6 @@
+﻿Model,Brier skoru,Ortalama tahmin,Gerçek kötü oranı
+SVM (kalibre),0.1643,0.3,0.3
+Random Forest,0.1656,0.3,0.3
+Lojistik Regresyon (class_weight yok),0.1736,0.301,0.3
+Lojistik Regresyon (balanced),0.1961,0.43,0.3
+Naive Bayes,0.3202,0.469,0.3
