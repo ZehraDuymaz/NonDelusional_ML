@@ -112,7 +112,8 @@ cred/
 │   ├── 01_eda.py             # Keşifsel veri analizi
 │   ├── 02_modeling.py        # 6 modelin eğitimi, karşılaştırma, eşik seçimi
 │   ├── 03_explainability.py  # SHAP ile açıklanabilirlik
-│   └── 04_woe_iv.py          # WoE / IV analizi ve WoE + LR (scorecard) modeli
+│   ├── 04_woe_iv.py          # WoE / IV analizi ve WoE + LR (scorecard) modeli
+│   └── 06_scorecard.py       # WoE + LR katsayılarından kredi skor kartı
 ├── results/
 │   ├── figures/              # Tüm grafikler
 │   └── tables/               # Sonuç tabloları (CSV)
@@ -214,7 +215,17 @@ Eğitim verisinde (800 başvuru) her değişkenin Information Value (IV) değeri
 
 ![IV grafiği](results/figures/iv_bar.png)
 
+### Skor Kartı (Scorecard)
 
+WoE + Lojistik Regresyon katsayıları kredi puanına çevrildi (30'a 1 iyi/kötü oranı = 600 puan, oran ikiye katlanınca +20 puan).
+
+- Test ROC-AUC 0.805, Gini 0.610, KS 0.564.
+- Test puanları 447–636 arasında. İyi müşterilerin ortalaması 547, kötü müşterilerinki 506.
+- En çok puan oynatan değişkenler: Hesap Durumu (42 puan), Kredi Geçmişi (40), Kredi Amacı (37).
+- Örnek, Hesap Durumu: "< 0 DM" 9.4 puan, "0-200 DM" 17.2, ">= 200 DM" 30.9, "Hesap yok" 51.6.
+- Düşük IV'li üç değişkenin (Mevcut Kredi Sayısı, Meslek, İkamet Süresi) katsayısı beklenmeyen işaret taşıyor. Gerçek bir skor kartında bunlar çıkarılırdı.
+
+![Skor dağılımı](results/figures/scorecard_skor_dagilimi.png)
 
 ## 🤝 Kısıtlar ve Etik
 
@@ -236,7 +247,8 @@ Bu modeli kurarken teknik başarının yanında sorumluluğu da göz önünde tu
 - [x] Dengesizlik yöntemlerinin karşılaştırılması
 - [x] Hiperparametre optimizasyonu ve eşik ayarı
 - [x] SHAP ile açıklanabilirlik
-- [x] Adalet analizi
+- [x] Scorecard (kredi puanı)
+- [ ] Adalet analizi
 - [x] Rapor ve sunum
 
 ---
